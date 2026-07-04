@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  ignite:
+    image: apacheignite/ignite:3.1.0
+    container_name: ignite3-node
+    ports:
+      - "10800:10800"
+      - "10300:10300"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:10300/management/v1/node/state"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ignite-init:
+    image: apacheignite/ignite:3.1.0
+    container_name: ignite3-init
+    depends_on:
+      ignite:
+        condition: service_healthy
+    command: >
+      sh -c "
+      echo 'Cluster initialize ediliyor...' &&
+      /opt/ignite/bin/ignite3 cluster init --url=http://ignite:10300 --name=ignite3 --metastorage-group=defaultNode &&
+      echo 'Cluster basariyla baslatildi!'
+      "
